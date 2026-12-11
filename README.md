@@ -2,6 +2,10 @@
 
 Spring Boot 3, Thymeleaf, Spring Security and PostgreSQL. Java version of the Django dashboard.
 
+![Principal dashboard with summary cards and charts](docs/dashboard.png)
+
+*Preview with synthetic demo data.*
+
 ## Run
 Needs Java 21 and Maven. Copy `.env.example` to `.env`, fill it in, create the database, then
 run `run.bat` (or `mvn spring-boot:run`) and open http://127.0.0.1:8080
