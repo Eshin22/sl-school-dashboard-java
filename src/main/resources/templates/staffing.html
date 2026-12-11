@@ -1,0 +1,7 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::main}, ~{::#js})}">
+<body><main>
+<h1>Staffing gaps</h1><p class="text-muted" th:text="${#lists.size(gaps)} + ' class subject(s) have no teacher.'"></p>
+<div class="panel"><form method="post" th:action="@{/staffing}" class="line" th:each="g : ${gaps}"><span th:text="${g.label}"></span><input type="hidden" name="class_id" th:value="${g.class_id}"><input type="hidden" name="subject_id" th:value="${g.subject_id}">
+<select name="teacher" class="form-select w-auto"><option th:each="t : ${teachers}" th:value="${t.id}" th:text="${t.username} + ' (' + ${t.load} + ')'"></option></select><button class="btn btn-sm btn-primary">Assign</button></form></div>
+</main><th:block id="js"></th:block></body></html>

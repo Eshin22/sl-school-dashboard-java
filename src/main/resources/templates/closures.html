@@ -1,0 +1,5 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::main}, ~{::#js})}">
+<body><main>
+<h1>School closures</h1><p class="text-muted" th:text="${owed} + ' lost day(s) still to be recovered.'"></p><div class="panel table-responsive mb-3"><table class="table table-hover align-middle "><tr><th>Date</th><th>Reason</th><th>Lessons</th></tr><tr th:each="r : ${items}"><td th:text="${#dates.format(r.day, 'dd MMM yyyy')}"></td><td th:text="${r.reason}"></td><td><span th:text="${r.recovered} ? 'Recovered' : 'Owed'"></span><form method="post" th:action="@{/closures/{id}(id=${r.id})}" th:if="${isPrincipal}"><button class="btn btn-sm btn-outline-secondary">Change</button></form></td></tr></table></div><form method="post" th:action="@{/closures}" class="panel mb-3" style="max-width:560px" th:if="${isPrincipal}"><label class="form-label w-100">Date<input type="date" name="day" class="form-control" required></label><label class="form-label w-100">Reason<input name="reason" class="form-control" required maxlength="120"></label><button class="btn btn-primary">Add closure</button></form>
+</main><th:block id="js"></th:block></body></html>

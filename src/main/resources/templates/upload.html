@@ -1,0 +1,5 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::main}, ~{::#js})}">
+<body><main>
+<h1>Upload marks from Excel</h1><p><a th:href="@{/upload/template}">Download the template</a>. If any row is wrong, nothing is imported.</p><form method="post" th:action="@{/upload}" class="panel mb-3" style="max-width:560px" enctype="multipart/form-data"><input type="file" name="file" accept=".xlsx" class="form-control mb-3" required><button class="btn btn-primary">Upload</button></form>
+</main><th:block id="js"></th:block></body></html>

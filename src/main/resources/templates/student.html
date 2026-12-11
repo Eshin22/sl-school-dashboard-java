@@ -1,0 +1,13 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::main}, ~{::#js})}">
+<body><main>
+<header class="top"><div><h1 th:text="${s.name}"></h1><p th:text="${s.admission_no} + ' · ' + ${s.class_name} + ' · ' + ${period.label()}"></p></div><div class="noprint">
+<a class="btn btn-outline-primary" th:href="@{/students/{id}/edit(id=${s.id})}" th:if="${isPrincipal}">Edit</a> <button class="btn btn-primary" onclick="print()">Print report</button></div></header>
+<div class="row g-3 mb-3"><div class="col-6 col-lg-3"><div class="kpi k2"><span>Average</span><b th:text="${row.avg == null} ? '-' : ${#numbers.formatDecimal(row.avg, 1, 1)}"></b></div></div><div class="col-6 col-lg-3"><div class="kpi k4"><span>Attendance</span><b th:text="${row.attendance == null} ? '-' : ${#numbers.formatDecimal(row.attendance, 1, 0)} + '%'"></b></div></div><div class="col-6 col-lg-3"><div class="kpi k5"><span>Risk level</span><b th:text="${row.level}"></b></div></div><div class="col-6 col-lg-3"><div class="kpi k1"><span>Chance of below 40 next term</span><b th:text="${chance == null} ? '-' : ${chance} + '%'"></b></div></div></div><div class="alert alert-warning" th:if="${row.reasons != ''}" th:text="${row.reasons}"></div>
+<div class="row g-3"><div class="col-lg-5"><div class="panel"><h2>Strengths and weaknesses</h2><div class="plot"><canvas id="radar"></canvas></div></div></div><div class="col-lg-7"><div class="panel"><h2>Progress</h2><div class="plot"><canvas id="trend"></canvas></div></div></div>
+<div class="col-12"><div class="panel table-responsive"><h2>Marks</h2><table class="table"><tr><th>Subject</th><th th:each="h : ${headers}" th:text="${h}"></th><th>Grade</th></tr>
+<tr th:each="l : ${lines}"><td th:text="${l.name}"></td><td th:each="x : ${l.scores}" th:text="${x}"></td><td><b th:text="${l.letter}"></b></td></tr></table></div></div>
+<div class="col-12 noprint"><div class="panel"><h2>Follow-up actions</h2><div class="line" th:each="n : ${notes}"><span th:text="${n.note}" th:classappend="${n.done} ? 'text-decoration-line-through text-muted'"></span><small th:text="${n.username}"></small>
+<form method="post" th:action="@{/students/{id}/notes/{n}(id=${s.id}, n=${n.id})}"><button class="btn btn-sm btn-outline-secondary" th:text="${n.done} ? 'Reopen' : 'Done'"></button></form></div>
+<form method="post" th:action="@{/students/{id}/notes(id=${s.id})}" class="mt-3"><textarea name="note" class="form-control mb-2" required></textarea><button class="btn btn-primary">Add</button></form></div></div></div>
+</main><th:block id="js"><script th:inline="javascript">const d = /*[[${charts}]]*/ {}; chart('radar','radar',d.radar,'Mark'); chart('trend','line',d.trend,'Average');</script></th:block></body></html>

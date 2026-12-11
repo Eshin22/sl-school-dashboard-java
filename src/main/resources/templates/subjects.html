@@ -1,0 +1,8 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::main}, ~{::#js})}">
+<body><main>
+<header class="top"><div><h1>Subject analysis</h1><p>Weakest subject first</p></div><form class="d-flex gap-2 flex-wrap noprint">
+<select name="period" class="form-select w-auto" onchange="this.form.submit()"><option th:each="p : ${periods}" th:value="${p.key()}" th:text="${p.label()}" th:selected="${p == period}"></option></select>
+<select name="class" class="form-select w-auto" onchange="this.form.submit()"><option value="">All my classes</option><option th:each="c : ${classes}" th:value="${c.id}" th:text="${c.label}" th:selected="${c.id == classId}"></option></select></form></header><div class="panel table-responsive mb-3"><table class="table table-hover align-middle "><tr><th>Subject</th><th>Average</th><th>Pass rate %</th><th>A grades</th></tr><tr th:each="r : ${rows}"><td th:text="${r.name}"></td><td th:text="${r.avg}"></td><td th:text="${r.pass}"></td><td th:text="${r.a}"></td></tr></table></div><div class="panel table-responsive"><h2>Class by subject heatmap</h2><table class="table text-center heat"><tr><th></th><th th:each="n : ${names}" th:text="${n}"></th></tr>
+<tr th:each="h : ${heat}"><th th:text="${h.label}"></th><td th:each="x : ${h.values}" th:text="${x}" th:class="${x == '-'} ? '' : (${x < 45} ? 'h1c' : (${x < 55} ? 'h2c' : (${x < 65} ? 'h3c' : 'h4c')))"></td></tr></table></div>
+</main><th:block id="js"></th:block></body></html>

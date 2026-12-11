@@ -1,0 +1,10 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::main}, ~{::#js})}">
+<body><main>
+<h1>Enter marks</h1><form class="d-flex gap-2 flex-wrap mb-3">
+<select name="class" class="form-select w-auto" required><option value="">Class</option><option th:each="c : ${classes}" th:value="${c.id}" th:text="${c.label}" th:selected="${c.id == classId}"></option></select>
+<select name="subject" class="form-select w-auto" required><option value="">Subject</option><option th:each="x : ${subjects}" th:value="${x.id}" th:text="${x.name}" th:selected="${x.id == subject}"></option></select>
+<input name="year" type="number" th:value="${year}" class="form-control w-auto"><select name="term" class="form-select w-auto"><option th:each="t : ${#numbers.sequence(1, 3)}" th:value="${t}" th:text="'Term ' + ${t}" th:selected="${t == term}"></option></select><button class="btn btn-primary">Open</button></form>
+<form method="post" th:action="@{/marks}" class="panel" th:if="${rows}"><input type="hidden" name="class" th:value="${classId}"><input type="hidden" name="subject" th:value="${subject}"><input type="hidden" name="year" th:value="${year}"><input type="hidden" name="term" th:value="${term}">
+<table class="table align-middle"><tr th:each="r : ${rows}"><td th:text="${r.admission_no}"></td><td th:text="${r.name}"></td><td><input type="number" min="0" max="100" class="form-control" style="max-width:120px" th:name="'s' + ${r.id}" th:value="${r.score}"></td></tr></table><button class="btn btn-primary">Save marks</button></form>
+</main><th:block id="js"></th:block></body></html>

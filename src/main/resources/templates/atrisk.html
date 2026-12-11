@@ -1,0 +1,7 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::main}, ~{::#js})}">
+<body><main>
+<header class="top"><div><h1>At-risk students</h1><p th:text="${#lists.size(rows)} + ' need attention'"></p></div><form class="d-flex gap-2 flex-wrap noprint">
+<select name="period" class="form-select w-auto" onchange="this.form.submit()"><option th:each="p : ${periods}" th:value="${p.key()}" th:text="${p.label()}" th:selected="${p == period}"></option></select>
+<select name="class" class="form-select w-auto" onchange="this.form.submit()"><option value="">All my classes</option><option th:each="c : ${classes}" th:value="${c.id}" th:text="${c.label}" th:selected="${c.id == classId}"></option></select></form></header><div class="panel table-responsive mb-3"><table class="table table-hover align-middle "><tr><th>Student</th><th>Class</th><th>Level</th><th>Why</th><th>Next-term estimate</th></tr><tr th:each="r : ${rows}"><td><a th:href="@{/students/{id}(id=${r.id})}" th:text="${r.name}"></a></td><td th:text="${r.class_name}"></td><td><span class="badge" th:classappend="${r.level == 'High'} ? 'text-bg-danger' : (${r.level == 'Medium'} ? 'text-bg-warning' : 'text-bg-success')" th:text="${r.level}"></span></td><td th:text="${r.reasons}"></td><td th:text="${r.chance == null} ? '-' : ${r.chance} + '%'"></td></tr></table></div><small class="text-muted">The estimate is a simple statistical model; use it as a prompt to check, not a verdict.</small>
+</main><th:block id="js"></th:block></body></html>

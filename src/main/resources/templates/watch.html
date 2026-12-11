@@ -1,0 +1,5 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::main}, ~{::#js})}">
+<body><main>
+<h1>Dropout watch</h1><p class="text-muted">3 or more absences in a row, or under 80% in the last 30 marked days.</p><div class="panel table-responsive mb-3"><table class="table table-hover align-middle "><tr><th>Student</th><th>Class</th><th>Absent in a row</th><th>Recent attendance</th><th>Guardian</th></tr><tr th:each="r : ${rows}"><td><a th:href="@{/students/{id}(id=${r.id})}" th:text="${r.name}"></a></td><td th:text="${r.class_name}"></td><td th:text="${r.streak}"></td><td th:text="${#numbers.formatDecimal(r.rate, 1, 0)} + '%'"></td><td th:text="${r.guardian_phone == ''} ? '-' : ${r.guardian_phone}"></td></tr></table></div>
+</main><th:block id="js"></th:block></body></html>

@@ -1,0 +1,9 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::main}, ~{::#js})}">
+<body><main>
+<h1>Attendance</h1><div class="alert alert-info" th:if="${classId == null}">Only class teachers and the principal can mark attendance.</div>
+<th:block th:if="${classId != null}"><form class="d-flex gap-2 flex-wrap mb-3"><select name="class" class="form-select w-auto" onchange="this.form.submit()"><option th:each="c : ${classes}" th:value="${c.id}" th:text="${c.label}" th:selected="${c.id == classId}"></option></select>
+<input type="date" name="date" th:value="${date}" class="form-control w-auto" onchange="this.form.submit()"></form>
+<form method="post" th:action="@{/attendance}" class="panel"><input type="hidden" name="class" th:value="${classId}"><input type="hidden" name="date" th:value="${date}"><p>Untick absent students, then save.</p>
+<label class="line" th:each="r : ${rows}"><span th:text="${r.admission_no} + ' · ' + ${r.name}"></span><input type="checkbox" class="form-check-input" name="present" th:value="${r.id}" th:checked="${r.present}"></label><button class="btn btn-primary mt-3">Save attendance</button></form></th:block>
+</main><th:block id="js"></th:block></body></html>
