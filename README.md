@@ -13,6 +13,9 @@ run `run.bat` (or `mvn spring-boot:run`) and open http://127.0.0.1:8080
 Tables and synthetic demo data are created on first start.
 Users: `principal`, `teacher1` to `teacher14`; password is `DEMO_PASSWORD` in `.env`.
 
+## Audit log
+Every request, sign-in and mark change is stored in the append-only `audit_log` table. The principal can filter and export it under **Audit log**.
+
 ## Test
     mvn test
 

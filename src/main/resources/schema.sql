@@ -35,3 +35,9 @@ create table if not exists issue (
 create table if not exists closure (
   id serial primary key, day date unique not null, reason varchar(120) not null,
   recovered boolean not null default false);
+create table if not exists audit_log (
+  id bigserial primary key, at timestamptz not null default now(), username varchar(150) not null,
+  action varchar(200) not null, method varchar(8) not null default '', path varchar(200) not null default '',
+  status int, ip varchar(45), details varchar(1000) not null default '');
+create or replace rule audit_log_no_update as on update to audit_log do instead nothing;
+create or replace rule audit_log_no_delete as on delete to audit_log do instead nothing;

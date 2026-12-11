@@ -25,8 +25,22 @@ public class Records {
 
     private final School school;
 
-    public Records(School school) {
+    private final Audit audit;
+
+    public Records(School school, Audit audit) {
         this.school = school;
+        this.audit = audit;
+    }
+
+    /** Save a mark and log the old and new value if it changed. */
+    private void saveMark(Object student, Object subject, int year, int term, int score) {
+        Object[] key = {"s", student, "j", subject, "y", year, "t", term};
+        var old = school.list("select score from mark where student_id = :s and subject_id = :j and year = :y and term = :t", key);
+        Object before = old.isEmpty() ? "none" : old.get(0).get("score");
+        if (before.equals(score)) return;
+        school.run(SAVE_MARK, "s", student, "j", subject, "y", year, "t", term, "v", score);
+        var who = school.list("select admission_no, (select name from subject where id = :j) as subject from student where id = :s", key).get(0);
+        audit.change("Mark changed", "%s %s %d T%d: %s -> %d".formatted(who.get("admission_no"), who.get("subject"), year, term, before, score));
     }
 
     private Map<String, Object> student(int id) {
@@ -180,7 +194,7 @@ public class Records {
                 skipped++;
                 continue;
             }
-            school.run(SAVE_MARK, "s", s.get("id"), "j", subject, "y", year, "t", term, "v", score);
+            saveMark(s.get("id"), subject, year, term, score);
             saved++;
         }
         flash.addFlashAttribute("ok", saved + " marks saved" + (skipped > 0 ? ", " + skipped + " invalid skipped." : "."));
@@ -313,13 +327,13 @@ public class Records {
                         : y == null || y < 2000 || y > 2100 || t == null || t < 1 || t > 3 ? "invalid year or term"
                         : v == null || v < 0 || v > 100 ? "score must be 0-100" : null;
                 if (problem != null) errors.add("Row " + (n + 1) + ": " + problem);
-                else items.add(new Object[]{"s", st.get(0).get("id"), "j", su.get(0).get("id"), "y", y, "t", t, "v", v});
+                else items.add(new Object[]{st.get(0).get("id"), su.get(0).get("id"), y, t, v});
             }
         } catch (Exception e) {
             errors.add("Not a readable .xlsx file with the template's first row.");
         }
         if (errors.isEmpty()) {
-            items.forEach(i -> school.run(SAVE_MARK, i));
+            items.forEach(i -> saveMark(i[0], i[1], (Integer) i[2], (Integer) i[3], (Integer) i[4]));
             flash.addFlashAttribute("ok", "Imported " + items.size() + " marks.");
         } else {
             flash.addFlashAttribute("error", String.join("; ", errors));

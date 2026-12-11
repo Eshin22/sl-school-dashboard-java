@@ -1,0 +1,19 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::main}, ~{::#js})}">
+<body><main>
+<h1>Audit log</h1>
+<form class="d-flex gap-2 flex-wrap mb-3">
+  <input name="user" th:value="${user}" class="form-control w-auto" placeholder="User">
+  <input name="action" th:value="${action}" class="form-control w-auto" placeholder="Action, e.g. Mark">
+  <input type="date" name="date" th:value="${date}" class="form-control w-auto">
+  <button class="btn btn-primary">Filter</button>
+  <a class="btn btn-outline-primary" th:href="@{/audit/export(user=${user}, action=${action}, date=${date})}">Export Excel</a>
+</form>
+<div class="panel table-responsive"><table class="table table-sm table-hover">
+<tr><th>Time</th><th>User</th><th>Action</th><th>Status</th><th>IP</th><th>Details</th></tr>
+<tr th:each="i : ${items}"><td class="text-nowrap" th:text="${i.time}"></td><td th:text="${i.username}"></td><td th:text="${i.action}"></td><td th:text="${i.status}"></td><td th:text="${i.ip}"></td><td class="text-break" th:text="${i.details}"></td></tr>
+</table>
+<a th:if="${page > 1}" th:href="@{/audit(page=${page - 1}, user=${user}, action=${action}, date=${date})}">← Newer</a>
+<span th:text="'Page ' + ${page}"></span>
+<a th:if="${more}" th:href="@{/audit(page=${page + 1}, user=${user}, action=${action}, date=${date})}">Older →</a></div>
+</main><th:block id="js"></th:block></body></html>

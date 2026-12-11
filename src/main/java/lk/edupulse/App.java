@@ -13,6 +13,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 
 @SpringBootApplication
 public class App {
@@ -37,15 +38,16 @@ public class App {
     }
 
     @Bean
-    SecurityFilterChain security(HttpSecurity http) throws Exception {
+    SecurityFilterChain security(HttpSecurity http, Audit audit) throws Exception {
         return http
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/app.css", "/login").permitAll()
-                        .requestMatchers("/teachers/**", "/staffing/**", "/students/new", "/students/*/edit")
+                        .requestMatchers("/teachers/**", "/audit/**", "/staffing/**", "/students/new", "/students/*/edit")
                         .hasRole("PRINCIPAL")
                         .anyRequest().authenticated())
                 .formLogin(f -> f.loginPage("/login").defaultSuccessUrl("/", true).permitAll())
                 .logout(Customizer.withDefaults())
+                .addFilterBefore(new AuditFilter(audit), AuthorizationFilter.class)
                 .build();
     }
 }

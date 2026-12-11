@@ -21,6 +21,7 @@
     <a th:href="@{/closures}"><i class="bi bi-cloud-rain"></i>Closures</a>
     <a th:href="@{/issues}"><i class="bi bi-tools"></i>Facility issues</a>
     <a th:href="@{/upload}"><i class="bi bi-upload"></i>Excel upload</a>
+    <a th:href="@{/audit}" th:if="${isPrincipal}"><i class="bi bi-shield-check"></i>Audit log</a>
   </nav>
   <div class="who"><div th:text="${username}"></div><a th:href="@{/password}">Change password</a>
     <form method="post" th:action="@{/logout}"><button class="btn btn-sm btn-outline-light mt-2">Sign out</button></form></div>

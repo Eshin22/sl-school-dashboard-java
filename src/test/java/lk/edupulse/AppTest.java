@@ -72,6 +72,23 @@ class AppTest {
     }
 
     @Test
+    void auditLogRecordsAndCannotBeChanged() throws Exception {
+        int student = one("select min(id) from student"), room = one("select class_id from student where id = " + student);
+        web.perform(post("/marks").param("class", "" + room).param("subject", "1").param("year", "2026").param("term", "1")
+                .param("s" + student, "99").with(PRINCIPAL).with(csrf())).andExpect(status().is3xxRedirection());
+        web.perform(get("/audit").with(TEACHER)).andExpect(status().isForbidden());
+        assertEquals(1, one("select count(*) from audit_log where action = 'Mark changed' and details like '%-> 99'"));
+        assertEquals(1, one("select count(*) from audit_log where action = 'Change: /marks'"));
+        assertEquals(1, one("select count(*) from audit_log where username = 'teacher1' and status = 403"));
+        int before = one("select count(*) from audit_log");
+        db.update("delete from audit_log");
+        db.update("update audit_log set username = 'x'");
+        assertEquals(before, one("select count(*) from audit_log where username <> 'x'"));
+        web.perform(get("/audit").with(PRINCIPAL)).andExpect(status().isOk());
+        web.perform(get("/audit/export").param("action", "Mark").with(PRINCIPAL)).andExpect(status().isOk());
+    }
+
+    @Test
     void riskRules() {
         assertEquals("High", School.risk(30.0, 3, 60.0, -10.0).level());
         assertEquals("Low", School.risk(70.0, 0, 96.0, 2.0).level());
