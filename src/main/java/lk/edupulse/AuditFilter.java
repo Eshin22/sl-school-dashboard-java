@@ -21,15 +21,24 @@ class AuditFilter extends OncePerRequestFilter {
         return req.getRequestURI().matches("/app\\.css|/favicon.*|/login|/error");
     }
 
+    private void log(HttpServletRequest req, int status) {
+        if (signedIn()) audit.request(req, status);
+    }
+
+    private static boolean signedIn() {
+        var me = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        return me != null && !(me instanceof org.springframework.security.authentication.AnonymousAuthenticationToken);
+    }
+
     @Override
     protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)
             throws ServletException, IOException {
         try {
             chain.doFilter(req, res);
         } catch (AccessDeniedException e) {
-            audit.request(req, 403);
+            log(req, 403);
             throw e;
         }
-        audit.request(req, res.getStatus());
+        log(req, res.getStatus());
     }
 }

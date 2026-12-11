@@ -6,14 +6,16 @@
   <input name="user" th:value="${user}" class="form-control w-auto" placeholder="User">
   <input name="action" th:value="${action}" class="form-control w-auto" placeholder="Action, e.g. Mark">
   <input type="date" name="date" th:value="${date}" class="form-control w-auto">
+  <label class="d-flex align-items-center gap-2"><input type="checkbox" name="views" value="true" th:checked="${views}"> Include page views</label>
   <button class="btn btn-primary">Filter</button>
-  <a class="btn btn-outline-primary" th:href="@{/audit/export(user=${user}, action=${action}, date=${date})}">Export Excel</a>
+  <a class="btn btn-outline-primary" th:href="@{/audit/export(user=${user}, action=${action}, date=${date}, views=${views})}">Export Excel</a>
 </form>
 <div class="panel table-responsive"><table class="table table-sm table-hover">
-<tr><th>Time</th><th>User</th><th>Action</th><th>Status</th><th>IP</th><th>Details</th></tr>
-<tr th:each="i : ${items}"><td class="text-nowrap" th:text="${i.time}"></td><td th:text="${i.username}"></td><td th:text="${i.action}"></td><td th:text="${i.status}"></td><td th:text="${i.ip}"></td><td class="text-break" th:text="${i.details}"></td></tr>
+<tr><th>When</th><th>Who</th><th>What happened</th><th>Result</th></tr>
+<tr th:each="i : ${items}"><td class="text-nowrap" th:text="${i.shown}"></td><td th:text="${i.username}"></td><td th:text="${i.activity}"></td><td><span class="badge" th:classappend="${i.result == 'OK'} ? 'text-bg-success' : 'text-bg-danger'" th:text="${i.result}"></span></td></tr>
+<tr th:if="${#lists.isEmpty(items)}"><td colspan="4">Nothing to show.</td></tr>
 </table>
-<a th:if="${page > 1}" th:href="@{/audit(page=${page - 1}, user=${user}, action=${action}, date=${date})}">← Newer</a>
+<a th:if="${page > 1}" th:href="@{/audit(page=${page - 1}, user=${user}, action=${action}, date=${date}, views=${views})}">← Newer</a>
 <span th:text="'Page ' + ${page}"></span>
-<a th:if="${more}" th:href="@{/audit(page=${page + 1}, user=${user}, action=${action}, date=${date})}">Older →</a></div>
+<a th:if="${more}" th:href="@{/audit(page=${page + 1}, user=${user}, action=${action}, date=${date}, views=${views})}">Older →</a></div>
 </main><th:block id="js"></th:block></body></html>
